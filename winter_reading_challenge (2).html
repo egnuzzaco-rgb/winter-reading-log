@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Winter Reading Challenge — Students &amp; Staff</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Merriweather for a warm cozy winter library feel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Merriweather', 'serif'],
+          },
+          colors: {
+            glacier: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              300: '#7dd3fc',
+            },
+            winter: {
+              700: '#1e3a5f',
+              800: '#152c4a',
+              900: '#0f172a',
+            },
+            cocoa: {
+              100: '#fef3c7',
+              500: '#f59e0b',
+              600: '#d97706',
+            },
+            evergreen: {
+              100: '#d1fae5',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Ambient falling snowflakes */
+    @keyframes snowfall {
+      0% {
+        transform: translateY(-10vh) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.75;
+      }
+      90% {
+        opacity: 0.75;
+      }
+      100% {
+        transform: translateY(105vh) translateX(25px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes burstfall {
+      0% {
+        transform: translateY(-5vh) scale(0.8) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) scale(1.15) rotate(540deg);
+        opacity: 0;
+      }
+    }
+
+    .snowflake {
+      position: fixed;
+      top: -2rem;
+      color: #7dd3fc;
+      user-select: none;
+      pointer-events: none;
+      z-index: 1;
+      animation-name: snowfall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+      text-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+    }
+
+    .burst-flake {
+      position: fixed;
+      top: -2rem;
+      user-select: none;
+      pointer-events: none;
+      z-index: 50;
+      animation: burstfall 2.6s ease-in forwards;
+      text-shadow: 0 2px 8px rgba(14, 116, 144, 0.35);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-glacier-50 via-glacier-100/60 to-sky-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-glacier-200 selection:text-winter-900 relative overflow-x-hidden">
+
+  <!-- Ambient Snowfall Layer -->
+  <div id="snow-layer" aria-hidden="true" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="bg-gradient-to-r from-winter-900 via-winter-800 to-winter-700 text-slate-50 shadow-lg border-b border-sky-400/20 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-sky-400/15 border border-sky-300/30 flex items-center justify-center text-sky-200 text-xl shadow-inner shrink-0">
+          ❄️
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-white leading-tight">Winter Reading Challenge</h1>
+            <span class="hidden sm:inline-block text-xs px-2 py-0.5 rounded-full bg-sky-400/15 border border-sky-300/30 text-sky-200 font-medium">🌲 Campus Edition</span>
+          </div>
+          <p class="text-xs sm:text-sm text-sky-200/85">Cozy up with a good book &amp; track our campus reading flurry ☕📖</p>
+        </div>
+      </div>
+
+      <!-- Active User Bar -->
+      <div id="header-user-area" class="flex items-center gap-3">
+        <!-- Populated dynamically by JS -->
+        <button id="open-setup-btn" class="px-4 py-2.5 rounded-xl bg-cocoa-500 hover:bg-amber-400 text-winter-900 font-semibold text-sm shadow-sm transition flex items-center gap-2">
+          <span>❄️</span>
+          <span>Set Username</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Community Summary Stats -->
+    <section aria-label="Community Reading Statistics" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <!-- Total Pages -->
+      <div class="bg-white/90 backdrop-blur-md rounded-2xl p-5 border border-glacier-200 shadow-sm flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-glacier-100 text-winter-700 border border-glacier-200 flex items-center justify-center text-2xl shrink-0">
+          📖
+        </div>
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Community Pages Read</p>
+          <p id="stat-total-pages" class="text-2xl sm:text-3xl font-bold text-winter-900 mt-0.5">0</p>
+        </div>
+      </div>
+
+      <!-- Total Books Finished -->
+      <div class="bg-white/90 backdrop-blur-md rounded-2xl p-5 border border-glacier-200 shadow-sm flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-evergreen-100 text-evergreen-700 border border-emerald-200 flex items-center justify-center text-2xl shrink-0">
+          🌲
+        </div>
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Books Finished</p>
+          <p id="stat-total-books" class="text-2xl sm:text-3xl font-bold text-winter-900 mt-0.5">0</p>
+        </div>
+      </div>
+
+      <!-- Active Readers -->
+      <div class="bg-white/90 backdrop-blur-md rounded-2xl p-5 border border-glacier-200 shadow-sm flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-cocoa-100 text-cocoa-600 border border-amber-200 flex items-center justify-center text-2xl shrink-0">
+          ☕
+        </div>
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Readers</p>
+          <p id="stat-total-readers" class="text-2xl sm:text-3xl font-bold text-winter-900 mt-0.5">0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-Column Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Log Reading Form -->
+      <section class="lg:col-span-4 bg-white/95 backdrop-blur-md rounded-2xl border border-glacier-200 shadow-sm p-6 lg:sticky lg:top-24">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-serif text-lg font-bold text-winter-900 flex items-center gap-2">
+            <span>❄️</span> Log Cozy Reading
+          </h2>
+          <span id="form-role-indicator" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full"></span>
+        </div>
+
+        <!-- Prompt if no username is set -->
+        <div id="no-user-banner" class="mb-5 p-4 rounded-xl bg-glacier-50 border border-glacier-200 text-winter-900 text-sm">
+          <p class="font-semibold mb-1 flex items-center gap-1.5"><span>🧣</span> Bundle up &amp; join in!</p>
+          <p class="text-slate-600 text-xs mb-3">Pick a display name and choose Student or Staff to start logging pages. No password required.</p>
+          <button type="button" id="banner-setup-btn" class="w-full py-2.5 px-3 rounded-xl bg-cocoa-600 hover:bg-amber-700 text-white font-semibold text-xs transition shadow-sm">
+            Create Quick Username
+          </button>
+        </div>
+
+        <form id="reading-log-form" class="space-y-4">
+          <div>
+            <label for="book-title" class="block text-sm font-semibold text-slate-700 mb-1">Book Title <span class="text-rose-500">*</span></label>
+            <input type="text" id="book-title" required maxlength="120" placeholder="e.g., The Lion, the Witch and the Wardrobe"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-glacier-200 bg-glacier-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-winter-700/30 focus:border-winter-700 transition text-sm" />
+          </div>
+
+          <div>
+            <label for="book-author" class="block text-sm font-semibold text-slate-700 mb-1">Author <span class="text-slate-400 font-normal">(optional)</span></label>
+            <input type="text" id="book-author" maxlength="80" placeholder="e.g., C.S. Lewis"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-glacier-200 bg-glacier-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-winter-700/30 focus:border-winter-700 transition text-sm" />
+          </div>
+
+          <div>
+            <label for="pages-read" class="block text-sm font-semibold text-slate-700 mb-1">Pages Read <span class="text-rose-500">*</span></label>
+            <input type="number" id="pages-read" required min="1" max="5000" placeholder="e.g., 25"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-glacier-200 bg-glacier-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-winter-700/30 focus:border-winter-700 transition text-sm" />
+          </div>
+
+          <label class="flex items-center gap-3 p-3.5 rounded-xl border border-glacier-200 bg-glacier-50/60 hover:bg-glacier-100/60 cursor-pointer transition select-none">
+            <input type="checkbox" id="finished-book" class="w-5 h-5 rounded-md text-evergreen-600 focus:ring-evergreen-600 border-slate-300 accent-evergreen-600 cursor-pointer" />
+            <div>
+              <span class="block text-sm font-semibold text-slate-800">Finished this book? 🌲</span>
+              <span class="block text-xs text-slate-500">Counts +1 toward your books finished</span>
+            </div>
+          </label>
+
+          <button type="submit" id="submit-log-btn"
+            class="w-full py-3 px-4 rounded-xl bg-winter-700 hover:bg-winter-800 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Add to Winter Log</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Right Column: Leaderboard & History Tabs -->
+      <section class="lg:col-span-8 bg-white/95 backdrop-blur-md rounded-2xl border border-glacier-200 shadow-sm overflow-hidden">
+
+        <!-- Main View Tabs -->
+        <div class="flex border-b border-glacier-200 bg-glacier-50/80 px-2 pt-2 gap-1 overflow-x-auto">
+          <button data-tab="leaderboard" class="main-tab px-4 py-3 text-sm font-semibold rounded-t-xl border-b-2 border-winter-700 text-winter-900 bg-white transition whitespace-nowrap">
+            🏆 Flurry Leaderboard
+          </button>
+          <button data-tab="recent" class="main-tab px-4 py-3 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-winter-900 transition whitespace-nowrap">
+            📖 Recent Logs
+          </button>
+          <button data-tab="history" class="main-tab px-4 py-3 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-winter-900 transition whitespace-nowrap">
+            ☕ My History
+          </button>
+        </div>
+
+        <!-- TAB 1: LEADERBOARD -->
+        <div id="tab-leaderboard" class="p-4 sm:p-6 space-y-5">
+          <!-- Controls: Role Filter & Sort Toggle -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <!-- Role Filter Pills -->
+            <div class="inline-flex p-1 rounded-xl bg-glacier-50 border border-glacier-200 self-start">
+              <button data-role-filter="all" class="role-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-winter-900 shadow-sm transition">All</button>
+              <button data-role-filter="Student" class="role-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-winter-900 transition">Students</button>
+              <button data-role-filter="Staff" class="role-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-winter-900 transition">Staff</button>
+            </div>
+
+            <!-- Sort Toggle -->
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+              <span class="text-xs font-medium text-slate-500">Sort by:</span>
+              <div class="inline-flex p-1 rounded-xl bg-glacier-50 border border-glacier-200">
+                <button data-sort="pages" class="sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-winter-700 text-white shadow-sm transition">Pages Read</button>
+                <button data-sort="books" class="sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-winter-900 transition">Books Finished</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Leaderboard List -->
+          <div id="leaderboard-container" class="space-y-2.5">
+            <!-- Loading State -->
+            <div class="py-12 text-center text-slate-400 text-sm">❄️ Gathering live snowfall leaderboard...</div>
+          </div>
+        </div>
+
+        <!-- TAB 2: RECENT COMMUNITY LOGS -->
+        <div id="tab-recent" class="hidden p-4 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-slate-600">Latest cozy reading sessions across campus</h3>
+            <span id="recent-count" class="text-xs font-medium text-slate-400"></span>
+          </div>
+          <div id="recent-logs-container" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 3: MY HISTORY -->
+        <div id="tab-history" class="hidden p-4 sm:p-6 space-y-4">
+          <div id="my-history-summary" class="hidden grid grid-cols-2 gap-3 p-4 rounded-xl bg-glacier-50 border border-glacier-200">
+            <div>
+              <p class="text-xs font-semibold text-winter-700/80 uppercase">My Winter Pages</p>
+              <p id="my-stat-pages" class="text-xl font-bold text-winter-900">0</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-evergreen-700/80 uppercase">My Books Finished</p>
+              <p id="my-stat-books" class="text-xl font-bold text-evergreen-700">0</p>
+            </div>
+          </div>
+          <div id="my-history-container" class="space-y-3"></div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 mt-auto py-6 text-center text-xs text-slate-500 border-t border-glacier-200/80 bg-white/50 backdrop-blur-xs">
+    <p>❄️ Winter Reading Challenge • Real-time shared leaderboard for students &amp; staff ☕📖</p>
+  </footer>
+
+  <!-- Quick Username Setup Modal -->
+  <div id="setup-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-winter-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-glacier-200 max-w-md w-full p-6 relative">
+      <button id="close-setup-modal" class="absolute top-4 right-4 p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-glacier-50 transition" aria-label="Close modal">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="mb-5">
+        <div class="w-12 h-12 rounded-2xl bg-glacier-100 border border-glacier-200 text-2xl flex items-center justify-center mb-3">
+          ❄️
+        </div>
+        <h2 class="font-serif text-xl font-bold text-winter-900">Join the Winter Reading Challenge</h2>
+        <p class="text-sm text-slate-500 mt-1">Enter a display name and pick your role. No password or email needed!</p>
+      </div>
+
+      <form id="setup-form" class="space-y-4">
+        <div>
+          <label for="setup-username" class="block text-sm font-semibold text-slate-700 mb-1">Username / Display Name</label>
+          <input type="text" id="setup-username" required minlength="2" maxlength="30" placeholder="e.g., AlexM or Ms. Rivera"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-glacier-200 bg-glacier-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-winter-700/30 focus:border-winter-700 text-sm" />
+        </div>
+
+        <div>
+          <span class="block text-sm font-semibold text-slate-700 mb-2">I am a...</span>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="cursor-pointer">
+              <input type="radio" name="setup-role" value="Student" checked class="peer sr-only" />
+              <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-winter-700 peer-checked:bg-glacier-50 text-center transition">
+                <span class="text-xl block mb-1">🎓</span>
+                <span class="text-sm font-bold text-winter-900">Student</span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="setup-role" value="Staff" class="peer sr-only" />
+              <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-cocoa-600 peer-checked:bg-cocoa-100/60 text-center transition">
+                <span class="text-xl block mb-1">☕</span>
+                <span class="text-sm font-bold text-winter-900">Staff</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-winter-700 hover:bg-winter-800 text-white font-semibold text-sm shadow-sm transition">
+          Save &amp; Start Reading ❄️
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal (replaces browser confirm()) -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-winter-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-glacier-200 max-w-sm w-full p-6">
+      <h3 class="font-serif text-lg font-bold text-winter-900 mb-2">Delete Reading Entry?</h3>
+      <p id="delete-modal-text" class="text-sm text-slate-600 mb-5">This will remove the entry from your history and update the leaderboard.</p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="cancel-delete-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-glacier-50 transition">Cancel</button>
+        <button id="confirm-delete-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase & Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      setDoc,
+      getDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // --- 0. Ambient Snowfall Generator ---
+    function initAmbientSnowfall() {
+      const snowLayer = document.getElementById('snow-layer');
+      if (!snowLayer) return;
+      const glyphs = ['❄', '❅', '❆', '•'];
+      const count = 24;
+
+      for (let i = 0; i < count; i++) {
+        const flake = document.createElement('span');
+        flake.className = 'snowflake';
+        flake.textContent = glyphs[i % glyphs.length];
+        const left = Math.random() * 100;
+        const size = 10 + Math.random() * 12;
+        const duration = 12 + Math.random() * 16;
+        const delay = -(Math.random() * 20);
+
+        flake.style.left = `${left}vw`;
+        flake.style.fontSize = `${size}px`;
+        flake.style.animationDuration = `${duration}s`;
+        flake.style.animationDelay = `${delay}s`;
+        snowLayer.appendChild(flake);
+      }
+    }
+
+    /**
+     * Triggers a celebratory flurry of snowflakes when a user logs reading!
+     */
+    function triggerSnowBurst(isFinishedBook = false) {
+      const icons = isFinishedBook ? ['❄️', '🌲', '✨', '📖', '❄️'] : ['❄️', '❅', '✨', '❄️'];
+      const burstCount = isFinishedBook ? 26 : 16;
+
+      for (let i = 0; i < burstCount; i++) {
+        const el = document.createElement('span');
+        el.className = 'burst-flake';
+        el.textContent = icons[i % icons.length];
+        el.style.left = `${5 + Math.random() * 90}vw`;
+        el.style.fontSize = `${16 + Math.random() * 14}px`;
+        el.style.animationDelay = `${Math.random() * 0.45}s`;
+        document.body.appendChild(el);
+
+        setTimeout(() => el.remove(), 3200);
+      }
+    }
+
+    initAmbientSnowfall();
+
+    // --- 1. Firebase Initialization ---
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    const PROFILE_STORAGE_KEY = `winter_reading_profile_${appId}`;
+
+    let app, auth, db;
+    let currentUser = null;
+
+    // --- 2. Application State ---
+    let activeProfile = loadStoredProfile(); // { username: string, role: 'Student' | 'Staff' }
+    let allLogs = [];         // Array of reading log objects from Firestore
+    let currentTab = 'leaderboard';
+    let roleFilter = 'all';   // 'all' | 'Student' | 'Staff'
+    let sortBy = 'pages';     // 'pages' | 'books'
+    let pendingDeleteId = null;
+
+    function loadStoredProfile() {
+      try {
+        const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.username && parsed.role) return parsed;
+      } catch (e) {
+        // Ignore storage errors in restricted iframes
+      }
+      return null;
+    }
+
+    function saveStoredProfile(profile) {
+      try {
+        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+      } catch (e) {
+        // Ignore storage errors in restricted iframes
+      }
+    }
+
+    // --- 3. DOM Elements ---
+    const headerUserArea = document.getElementById('header-user-area');
+    const noUserBanner = document.getElementById('no-user-banner');
+    const formRoleIndicator = document.getElementById('form-role-indicator');
+    const readingLogForm = document.getElementById('reading-log-form');
+    const submitLogBtn = document.getElementById('submit-log-btn');
+
+    const statTotalPages = document.getElementById('stat-total-pages');
+    const statTotalBooks = document.getElementById('stat-total-books');
+    const statTotalReaders = document.getElementById('stat-total-readers');
+
+    const leaderboardContainer = document.getElementById('leaderboard-container');
+    const recentLogsContainer = document.getElementById('recent-logs-container');
+    const recentCountEl = document.getElementById('recent-count');
+    const myHistoryContainer = document.getElementById('my-history-container');
+    const myHistorySummary = document.getElementById('my-history-summary');
+    const myStatPages = document.getElementById('my-stat-pages');
+    const myStatBooks = document.getElementById('my-stat-books');
+
+    const setupModal = document.getElementById('setup-modal');
+    const setupForm = document.getElementById('setup-form');
+    const setupUsernameInput = document.getElementById('setup-username');
+    const closeSetupModalBtn = document.getElementById('close-setup-modal');
+    const bannerSetupBtn = document.getElementById('banner-setup-btn');
+
+    const deleteModal = document.getElementById('delete-modal');
+    const deleteModalText = document.getElementById('delete-modal-text');
+    const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+    const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+
+    // --- 4. Helper Functions ---
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+          ? 'bg-winter-800 text-white border border-sky-400/30'
+          : 'bg-winter-900 text-white border border-sky-300/30';
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 ${bgClass}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatTimeAgo(timestamp) {
+      if (!timestamp) return 'Just now';
+      const seconds = Math.floor((Date.now() - timestamp) / 1000);
+      if (seconds < 60) return 'Just now';
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return `${minutes}m ago`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours}h ago`;
+      const days = Math.floor(hours / 24);
+      if (days < 7) return `${days}d ago`;
+      return new Date(timestamp).toLocaleDateString();
+    }
+
+    function getRoleBadgeHtml(role) {
+      if (role === 'Staff') {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cocoa-100 text-amber-900 border border-amber-200">☕ Staff</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-glacier-100 text-winter-800 border border-glacier-200">❄️ Student</span>`;
+    }
+
+    function getRankBadgeHtml(rank) {
+      if (rank === 1) {
+        return `<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-100 to-amber-200/80 border border-amber-300 flex items-center justify-center text-lg shadow-xs shrink-0" title="1st Place — Frost Champion">🥇</div>`;
+      }
+      if (rank === 2) {
+        return `<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-glacier-50 to-slate-200/80 border border-slate-300 flex items-center justify-center text-lg shadow-xs shrink-0" title="2nd Place — Glacier Runner-Up">🥈</div>`;
+      }
+      if (rank === 3) {
+        return `<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-100 to-amber-100/80 border border-orange-300 flex items-center justify-center text-lg shadow-xs shrink-0" title="3rd Place — Cozy Contender">🥉</div>`;
+      }
+      return `<div class="w-10 h-10 rounded-xl bg-glacier-50 border border-glacier-200 flex items-center justify-center text-xs font-bold text-winter-700 shrink-0">#${rank}</div>`;
+    }
+
+    // --- 5. Modal Controls ---
+
+    function openSetupModal() {
+      if (activeProfile) {
+        setupUsernameInput.value = activeProfile.username;
+        const radio = document.querySelector(`input[name="setup-role"][value="${activeProfile.role}"]`);
+        if (radio) radio.checked = true;
+      } else {
+        setupUsernameInput.value = '';
+      }
+      setupModal.classList.remove('hidden');
+      setupModal.classList.add('flex');
+      setTimeout(() => setupUsernameInput.focus(), 50);
+    }
+
+    function closeSetupModal() {
+      setupModal.classList.add('hidden');
+      setupModal.classList.remove('flex');
+    }
+
+    function openDeleteModal(logId, bookTitle) {
+      pendingDeleteId = logId;
+      deleteModalText.textContent = `Remove "${bookTitle}" from your reading log? The leaderboard will update automatically.`;
+      deleteModal.classList.remove('hidden');
+      deleteModal.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      deleteModal.classList.add('hidden');
+      deleteModal.classList.remove('flex');
+    }
+
+    // --- 6. UI Rendering ---
+
+    function renderUserHeader() {
+      if (activeProfile) {
+        noUserBanner.classList.add('hidden');
+        formRoleIndicator.classList.remove('hidden');
+        formRoleIndicator.textContent = activeProfile.role === 'Staff' ? '☕ Staff' : '❄️ Student';
+        formRoleIndicator.className = activeProfile.role === 'Staff'
+          ? 'text-xs font-semibold px-2.5 py-1 rounded-full bg-cocoa-100 text-amber-900 border border-amber-200'
+          : 'text-xs font-semibold px-2.5 py-1 rounded-full bg-glacier-100 text-winter-800 border border-glacier-200';
+
+        headerUserArea.innerHTML = `
+          <div class="flex items-center gap-2.5 bg-winter-900/70 border border-sky-400/30 rounded-xl px-3.5 py-2 backdrop-blur-xs">
+            <div class="text-right">
+              <p class="text-sm font-semibold text-white leading-tight">${escapeHtml(activeProfile.username)}</p>
+              <p class="text-[11px] text-sky-200/85">${escapeHtml(activeProfile.role)}</p>
+            </div>
+            <button id="switch-user-btn" class="ml-1 px-2.5 py-1.5 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/30 text-xs font-semibold text-sky-100 transition">
+              Switch Reader
+            </button>
+          </div>
+        `;
+        document.getElementById('switch-user-btn').addEventListener('click', openSetupModal);
+      } else {
+        noUserBanner.classList.remove('hidden');
+        formRoleIndicator.classList.add('hidden');
+        headerUserArea.innerHTML = `
+          <button id="open-setup-btn" class="px-4 py-2.5 rounded-xl bg-cocoa-500 hover:bg-amber-400 text-winter-900 font-semibold text-sm shadow-sm transition flex items-center gap-2">
+            <span>❄️</span>
+            <span>Set Username</span>
+          </button>
+        `;
+        document.getElementById('open-setup-btn').addEventListener('click', openSetupModal);
+      }
+    }
+
+    function renderAll() {
+      renderStats();
+      renderLeaderboard();
+      renderRecentLogs();
+      renderMyHistory();
+    }
+
+    function renderStats() {
+      let totalPages = 0;
+      let totalBooks = 0;
+      const uniqueReaders = new Set();
+
+      for (const log of allLogs) {
+        totalPages += Number(log.pagesRead) || 0;
+        if (log.finishedBook) totalBooks += 1;
+        if (log.username) uniqueReaders.add(log.username.toLowerCase());
+      }
+
+      statTotalPages.textContent = totalPages.toLocaleString();
+      statTotalBooks.textContent = totalBooks.toLocaleString();
+      statTotalReaders.textContent = uniqueReaders.size.toLocaleString();
+    }
+
+    function renderLeaderboard() {
+      const readerMap = new Map();
+
+      for (const log of allLogs) {
+        const key = (log.username || 'Anonymous').trim().toLowerCase();
+        if (!readerMap.has(key)) {
+          readerMap.set(key, {
+            username: log.username || 'Anonymous',
+            role: log.role || 'Student',
+            totalPages: 0,
+            totalBooks: 0,
+            sessions: 0
+          });
+        }
+        const entry = readerMap.get(key);
+        entry.totalPages += Number(log.pagesRead) || 0;
+        if (log.finishedBook) entry.totalBooks += 1;
+        entry.sessions += 1;
+        if (log.role) entry.role = log.role;
+      }
+
+      let leaderboard = Array.from(readerMap.values());
+
+      if (roleFilter !== 'all') {
+        leaderboard = leaderboard.filter(r => r.role === roleFilter);
+      }
+
+      leaderboard.sort((a, b) => {
+        if (sortBy === 'books') {
+          if (b.totalBooks !== a.totalBooks) return b.totalBooks - a.totalBooks;
+          return b.totalPages - a.totalPages;
+        } else {
+          if (b.totalPages !== a.totalPages) return b.totalPages - a.totalPages;
+          return b.totalBooks - a.totalBooks;
+        }
+      });
+
+      if (leaderboard.length === 0) {
+        leaderboardContainer.innerHTML = `
+          <div class="py-12 text-center rounded-xl border border-dashed border-glacier-200 bg-glacier-50/50">
+            <p class="text-2xl mb-2">❄️</p>
+            <p class="text-sm font-semibold text-winter-900">No winter reading logs yet</p>
+            <p class="text-xs text-slate-500 mt-1">Be the first ${roleFilter === 'all' ? 'reader' : roleFilter.toLowerCase()} to start the snowfall!</p>
+          </div>
+        `;
+        return;
+      }
+
+      const activeKey = activeProfile ? activeProfile.username.trim().toLowerCase() : null;
+
+      leaderboardContainer.innerHTML = leaderboard.map((reader, idx) => {
+        const rank = idx + 1;
+        const isCurrentUser = activeKey && reader.username.trim().toLowerCase() === activeKey;
+        const highlightClass = isCurrentUser
+          ? 'bg-glacier-100/80 border-sky-400 ring-1 ring-sky-300 shadow-xs'
+          : rank === 1
+            ? 'bg-gradient-to-r from-amber-50/70 via-white to-glacier-50/50 border-amber-300/80'
+            : rank <= 3
+              ? 'bg-glacier-50/50 border-glacier-200 hover:border-sky-300'
+              : 'bg-white border-glacier-200/70 hover:border-glacier-300';
+
+        return `
+          <div class="flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl border transition ${highlightClass}">
+            <div class="flex items-center gap-3 min-w-0">
+              ${getRankBadgeHtml(rank)}
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold text-winter-900 truncate text-sm sm:text-base">${escapeHtml(reader.username)}</span>
+                  ${isCurrentUser ? '<span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-winter-700 text-white">You</span>' : ''}
+                  ${getRoleBadgeHtml(reader.role)}
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">${reader.sessions} ${reader.sessions === 1 ? 'session' : 'sessions'} logged</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-4 sm:gap-6 shrink-0 text-right">
+              <div>
+                <p class="text-sm sm:text-base font-bold ${sortBy === 'pages' ? 'text-winter-800' : 'text-slate-700'}">${reader.totalPages.toLocaleString()}</p>
+                <p class="text-[11px] font-medium text-slate-400 uppercase">Pages</p>
+              </div>
+              <div class="w-12 sm:w-14">
+                <p class="text-sm sm:text-base font-bold ${sortBy === 'books' ? 'text-evergreen-600' : 'text-slate-700'}">${reader.totalBooks.toLocaleString()}</p>
+                <p class="text-[11px] font-medium text-slate-400 uppercase">Books</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLogCard(log, allowDelete = false) {
+      const authorText = log.author ? ` by ${escapeHtml(log.author)}` : '';
+      const finishedBadge = log.finishedBook
+        ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-evergreen-100 text-evergreen-700 border border-emerald-200">🌲 Finished Book</span>`
+        : '';
+
+      const deleteBtnHtml = allowDelete
+        ? `<button data-delete-id="${log.id}" data-delete-title="${escapeHtml(log.bookTitle)}" class="delete-log-btn p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete entry" aria-label="Delete entry">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>`
+        : '';
+
+      return `
+        <div class="p-4 rounded-xl border border-glacier-200/80 bg-white hover:border-glacier-300 transition flex items-start justify-between gap-3">
+          <div class="min-w-0 space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-sm text-winter-900">${escapeHtml(log.username)}</span>
+              ${getRoleBadgeHtml(log.role)}
+              <span class="text-xs text-slate-400">• ${formatTimeAgo(log.createdAt)}</span>
+            </div>
+            <p class="text-sm text-slate-700">
+              Read <span class="font-bold text-winter-800">${Number(log.pagesRead).toLocaleString()} pages</span> of
+              <span class="font-semibold italic text-winter-900">"${escapeHtml(log.bookTitle)}"</span><span class="text-slate-500">${authorText}</span>
+            </p>
+            ${finishedBadge ? `<div class="pt-1">${finishedBadge}</div>` : ''}
+          </div>
+          ${deleteBtnHtml}
+        </div>
+      `;
+    }
+
+    function renderRecentLogs() {
+      const sorted = [...allLogs].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      recentCountEl.textContent = `${sorted.length} total ${sorted.length === 1 ? 'entry' : 'entries'}`;
+
+      if (sorted.length === 0) {
+        recentLogsContainer.innerHTML = `
+          <div class="py-10 text-center text-slate-400 text-sm">❄️ No reading sessions logged yet.</div>
+        `;
+        return;
+      }
+
+      const activeKey = activeProfile ? activeProfile.username.trim().toLowerCase() : null;
+      recentLogsContainer.innerHTML = sorted.slice(0, 50).map(log => {
+        const canDelete = (currentUser && log.ownerUid === currentUser.uid) ||
+          (activeKey && log.username && log.username.trim().toLowerCase() === activeKey);
+        return renderLogCard(log, canDelete);
+      }).join('');
+
+      attachDeleteListeners(recentLogsContainer);
+    }
+
+    function renderMyHistory() {
+      if (!activeProfile) {
+        myHistorySummary.classList.add('hidden');
+        myHistoryContainer.innerHTML = `
+          <div class="py-10 text-center rounded-xl border border-dashed border-glacier-200 bg-glacier-50/50">
+            <p class="text-sm font-semibold text-winter-900 mb-2">Set your username to view your personal winter log</p>
+            <button id="history-setup-btn" class="px-4 py-2 rounded-xl bg-cocoa-600 hover:bg-amber-700 text-white text-xs font-semibold transition">
+              Set Username
+            </button>
+          </div>
+        `;
+        const btn = document.getElementById('history-setup-btn');
+        if (btn) btn.addEventListener('click', openSetupModal);
+        return;
+      }
+
+      const activeKey = activeProfile.username.trim().toLowerCase();
+      const myLogs = allLogs
+        .filter(log => log.username && log.username.trim().toLowerCase() === activeKey)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      let myPages = 0;
+      let myBooks = 0;
+      myLogs.forEach(l => {
+        myPages += Number(l.pagesRead) || 0;
+        if (l.finishedBook) myBooks += 1;
+      });
+
+      myHistorySummary.classList.remove('hidden');
+      myStatPages.textContent = myPages.toLocaleString();
+      myStatBooks.textContent = myBooks.toLocaleString();
+
+      if (myLogs.length === 0) {
+        myHistoryContainer.innerHTML = `
+          <div class="py-10 text-center rounded-xl border border-dashed border-glacier-200 bg-glacier-50/50">
+            <p class="text-sm font-semibold text-winter-900">You haven't logged any winter reading yet</p>
+            <p class="text-xs text-slate-500 mt-1">Grab a warm drink and log your first session on the left! ☕</p>
+          </div>
+        `;
+        return;
+      }
+
+      myHistoryContainer.innerHTML = myLogs.map(log => renderLogCard(log, true)).join('');
+      attachDeleteListeners(myHistoryContainer);
+    }
+
+    function attachDeleteListeners(container) {
+      container.querySelectorAll('.delete-log-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-delete-id');
+          const title = btn.getAttribute('data-delete-title');
+          openDeleteModal(id, title);
+        });
+      });
+    }
+
+    // --- 7. Event Listeners ---
+
+    // Main Tabs
+    document.querySelectorAll('.main-tab').forEach(tabBtn => {
+      tabBtn.addEventListener('click', () => {
+        currentTab = tabBtn.getAttribute('data-tab');
+        document.querySelectorAll('.main-tab').forEach(b => {
+          const isActive = b.getAttribute('data-tab') === currentTab;
+          b.className = isActive
+            ? 'main-tab px-4 py-3 text-sm font-semibold rounded-t-xl border-b-2 border-winter-700 text-winter-900 bg-white transition whitespace-nowrap'
+            : 'main-tab px-4 py-3 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-winter-900 transition whitespace-nowrap';
+        });
+
+        document.getElementById('tab-leaderboard').classList.toggle('hidden', currentTab !== 'leaderboard');
+        document.getElementById('tab-recent').classList.toggle('hidden', currentTab !== 'recent');
+        document.getElementById('tab-history').classList.toggle('hidden', currentTab !== 'history');
+      });
+    });
+
+    // Role Filters
+    document.querySelectorAll('.role-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        roleFilter = btn.getAttribute('data-role-filter');
+        document.querySelectorAll('.role-filter-btn').forEach(b => {
+          const isActive = b.getAttribute('data-role-filter') === roleFilter;
+          b.className = isActive
+            ? 'role-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-winter-900 shadow-sm transition'
+            : 'role-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-winter-900 transition';
+        });
+        renderLeaderboard();
+      });
+    });
+
+    // Sort Toggle
+    document.querySelectorAll('.sort-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sortBy = btn.getAttribute('data-sort');
+        document.querySelectorAll('.sort-btn').forEach(b => {
+          const isActive = b.getAttribute('data-sort') === sortBy;
+          b.className = isActive
+            ? 'sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-winter-700 text-white shadow-sm transition'
+            : 'sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-winter-900 transition';
+        });
+        renderLeaderboard();
+      });
+    });
+
+    // Setup Modal Events
+    bannerSetupBtn.addEventListener('click', openSetupModal);
+    closeSetupModalBtn.addEventListener('click', closeSetupModal);
+    setupModal.addEventListener('click', (e) => {
+      if (e.target === setupModal) closeSetupModal();
+    });
+
+    setupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = setupUsernameInput.value.trim();
+      const role = document.querySelector('input[name="setup-role"]:checked')?.value || 'Student';
+
+      if (username.length < 2) {
+        showToast('Please enter a username with at least 2 characters.', 'error');
+        return;
+      }
+
+      activeProfile = { username, role };
+      saveStoredProfile(activeProfile);
+      renderUserHeader();
+      renderAll();
+      closeSetupModal();
+      showToast(`❄️ Welcome, ${username} (${role})!`);
+
+      if (db && currentUser) {
+        try {
+          const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'activeUser');
+          await setDoc(profileRef, { username, role, updatedAt: Date.now() });
+        } catch (err) {
+          console.error('Could not save profile preference:', err);
+        }
+      }
+    });
+
+    // Delete Modal Events
+    cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+    deleteModal.addEventListener('click', (e) => {
+      if (e.target === deleteModal) closeDeleteModal();
+    });
+
+    confirmDeleteBtn.addEventListener('click', async () => {
+      if (!pendingDeleteId || !db || !currentUser) return;
+      const idToDelete = pendingDeleteId;
+      closeDeleteModal();
+
+      try {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'reading_logs', idToDelete));
+        showToast('Reading entry deleted.', 'info');
+      } catch (err) {
+        console.error('Error deleting log:', err);
+        showToast('Could not delete entry. Please try again.', 'error');
+      }
+    });
+
+    // Log Reading Form Submission
+    readingLogForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (!activeProfile) {
+        openSetupModal();
+        showToast('Please set your username first!', 'info');
+        return;
+      }
+
+      if (!db || !currentUser) {
+        showToast('Connecting to the reading log... please try again in a moment.', 'error');
+        return;
+      }
+
+      const bookTitle = document.getElementById('book-title').value.trim();
+      const author = document.getElementById('book-author').value.trim();
+      const pagesRead = parseInt(document.getElementById('pages-read').value, 10);
+      const finishedBook = document.getElementById('finished-book').checked;
+
+      if (!bookTitle || isNaN(pagesRead) || pagesRead < 1) {
+        showToast('Please enter a valid book title and number of pages.', 'error');
+        return;
+      }
+
+      submitLogBtn.disabled = true;
+      submitLogBtn.innerHTML = `<span>Saving...</span>`;
+
+      try {
+        const logsCol = collection(db, 'artifacts', appId, 'public', 'data', 'reading_logs');
+        await addDoc(logsCol, {
+          username: activeProfile.username,
+          role: activeProfile.role,
+          ownerUid: currentUser.uid,
+          bookTitle,
+          author,
+          pagesRead,
+          finishedBook,
+          createdAt: Date.now()
+        });
+
+        readingLogForm.reset();
+        triggerSnowBurst(finishedBook);
+        showToast(finishedBook
+          ? `🌲 Cozy milestone! Logged ${pagesRead} pages & finished "${bookTitle}"!`
+          : `❄️ Snowfall flurry! Logged ${pagesRead} pages of "${bookTitle}"!`);
+      } catch (err) {
+        console.error('Error adding reading log:', err);
+        showToast('Failed to save reading log. Please try again.', 'error');
+      } finally {
+        submitLogBtn.disabled = false;
+        submitLogBtn.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Add to Winter Log</span>
+        `;
+      }
+    });
+
+    // --- 8. Initialize Auth & Real-Time Firestore Sync ---
+    async function initApp() {
+      renderUserHeader();
+
+      if (!firebaseConfig) {
+        leaderboardContainer.innerHTML = `
+          <div class="py-10 text-center text-rose-600 text-sm">
+            Firebase configuration is not available in this environment.
+          </div>
+        `;
+        return;
+      }
+
+      try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        // Load saved quick username if not already loaded from localStorage
+        if (!activeProfile) {
+          try {
+            const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'activeUser');
+            const profileSnap = await getDoc(profileRef);
+            if (profileSnap.exists()) {
+              const data = profileSnap.data();
+              if (data.username && data.role) {
+                activeProfile = { username: data.username, role: data.role };
+                saveStoredProfile(activeProfile);
+                renderUserHeader();
+              }
+            }
+          } catch (profileErr) {
+            console.warn('Could not load saved profile:', profileErr);
+          }
+        }
+
+        // Subscribe to shared public reading logs collection
+        const logsCol = collection(db, 'artifacts', appId, 'public', 'data', 'reading_logs');
+        onSnapshot(
+          logsCol,
+          (snapshot) => {
+            allLogs = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderAll();
+          },
+          (error) => {
+            console.error('Error listening to reading logs:', error);
+            showToast('Unable to sync live leaderboard.', 'error');
+          }
+        );
+      } catch (err) {
+        console.error('Initialization error:', err);
+        showToast('Error connecting to reading log service.', 'error');
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
